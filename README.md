@@ -17,28 +17,5 @@ Jogo leve e responsivo de quebra-cabeça (jigsaw real em HTML5 Canvas) para **ce
 - **Touch-first para celular e tablet**: arraste peças com deslocamento acima do dedo ou use o modo **tocar na peça + tocar no tabuleiro**, além de **Imagem Guia**, **Filtro de Bordas**, **Dica**, **Embaralhar**, sons leves em Web Audio e progresso salvo automaticamente no navegador (`localStorage`).
 - **100% estático e ultra-leve**: zero build obrigatório, zero dependências pesadas em produção — pronto para **GitHub Pages**.
 
-## Como rodar localmente
-
-```bash
-python3 -m http.server 8080
-```
-
-Depois abra `http://localhost:8080` no navegador (ou pelo IP local no celular/tablet na mesma rede Wi-Fi).
-
-## Como publicar no GitHub Pages
-
-1. No repositório do GitHub, vá em **Settings → Pages → Build and deployment**.
-2. Em **Source**, escolha **Deploy from a branch**, branch **`main`**, pasta **`/ (root)`** e clique em **Save**.
-3. O site fica disponível em `https://marcosivni.github.io/BebaPuzzle/`.
-
-## Regenerar ilustrações (opcional)
-
-O script `scripts/generate_puzzles.py` usa as chaves `GEMINI_API_KEY*` do ambiente (ou de `../TurmaDaBeba/.env`) e as referências oficiais em `../TurmaDaBeba/assets/refs/`:
-
-```bash
-uv run --with "google-genai>=3.8.0" --with pillow python3 scripts/generate_puzzles.py
-```
-
----
 
 © TSP Produções. Todos os direitos reservados.
