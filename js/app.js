@@ -4,6 +4,8 @@
  */
 (function () {
   const STORAGE_KEY = "turma_da_beba_puzzle_progress_v1";
+  const WELCOME_SEEN_KEY = "beba_puzzle_welcome_seen_v1";
+  const SHARE_URL = "https://marcosivni.github.io/BebaPuzzle";
   const { levels, stories } = window.BEBA_DATA;
 
   // Estado da aplicação
@@ -15,6 +17,7 @@
   let timerInterval = null;
   let elapsedSec = 0;
   let progress = loadProgress();
+  let deferredInstallPrompt = null;
 
   // Cache de imagens carregadas
   const imageCache = new Map();
@@ -23,6 +26,7 @@
   const els = {
     btnHomeLogo: document.getElementById("btnHomeLogo"),
     globalStarsText: document.getElementById("globalStarsText"),
+    btnInstallHeader: document.getElementById("btnInstallHeader"),
     btnMusicGlobal: document.getElementById("btnMusicGlobal"),
     btnSoundGlobal: document.getElementById("btnSoundGlobal"),
 
@@ -68,10 +72,17 @@
     winTime: document.getElementById("winTime"),
     winLevel: document.getElementById("winLevel"),
     winMoves: document.getElementById("winMoves"),
+    btnShareWin: document.getElementById("btnShareWin"),
     btnNextLevel: document.getElementById("btnNextLevel"),
     btnNextScene: document.getElementById("btnNextScene"),
     btnReplay: document.getElementById("btnReplay"),
     btnWinHome: document.getElementById("btnWinHome"),
+
+    welcomeModal: document.getElementById("welcomeModal"),
+    welcomeInstallHelp: document.getElementById("welcomeInstallHelp"),
+    welcomeInstallHelpText: document.getElementById("welcomeInstallHelpText"),
+    btnInstallApp: document.getElementById("btnInstallApp"),
+    btnContinueWeb: document.getElementById("btnContinueWeb"),
   };
 
   function loadProgress() {
@@ -454,6 +465,183 @@
     if (e.target === els.levelModal) closeLevelModal();
   });
 
+  // ==================== PWA: SERVICE WORKER & INSTALAÇÃO ====================
+  function isRunningStandalone() {
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function isIOS() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  }
+
+  function initPWA() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isRunningStandalone()) {
+        els.btnInstallHeader.classList.remove("is-hidden");
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      els.btnInstallHeader.classList.add("is-hidden");
+      els.welcomeModal.classList.add("is-hidden");
+    });
+
+    // Mostra a tela de entrada ("Instalar App" ou "Continuar no Site") quando aberto no navegador
+    if (!isRunningStandalone()) {
+      let seen = false;
+      try {
+        seen = sessionStorage.getItem(WELCOME_SEEN_KEY) === "1";
+      } catch (_) {}
+      if (!seen) {
+        els.welcomeModal.classList.remove("is-hidden");
+      } else {
+        els.btnInstallHeader.classList.remove("is-hidden");
+      }
+    }
+  }
+
+  async function triggerInstallApp() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      try {
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          els.welcomeModal.classList.add("is-hidden");
+          els.btnInstallHeader.classList.add("is-hidden");
+        }
+      } catch (_) {}
+      deferredInstallPrompt = null;
+      return;
+    }
+
+    // Fallback amigável (iOS Safari ou navegador antes do evento nativo)
+    els.welcomeInstallHelp.classList.remove("is-hidden");
+    if (isIOS()) {
+      els.welcomeInstallHelpText.textContent =
+        "No iPhone/iPad: toque no botão Compartilhar (⬆️) na barra do Safari e depois em \"Adicionar à Tela de Início\".";
+    } else {
+      els.welcomeInstallHelpText.textContent =
+        "No navegador do celular: toque no menu (⋮) no canto superior direito e escolha \"Instalar aplicativo\" ou \"Adicionar à tela inicial\".";
+    }
+  }
+
+  function dismissWelcome() {
+    try {
+      sessionStorage.setItem(WELCOME_SEEN_KEY, "1");
+    } catch (_) {}
+    els.welcomeModal.classList.add("is-hidden");
+    if (!isRunningStandalone()) {
+      els.btnInstallHeader.classList.remove("is-hidden");
+    }
+  }
+
+  // ==================== COMPARTILHAR CONQUISTA (IMAGEM + TEXTO + LINK) ====================
+  async function sceneImageToJpegFile(scene) {
+    const img = await loadImage(scene.image);
+    const canvas = document.createElement("canvas");
+    const size = Math.min(1024, img.naturalWidth || 1024);
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, size, size);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+    return new File([blob], `turma-da-beba-${scene.id}.jpg`, { type: "image/jpeg" });
+  }
+
+  async function shareCompletedPuzzle() {
+    if (!currentScene) return;
+    const originalLabel = els.btnShareWin.textContent;
+    const shareText = `Olha o quebra-cabeças que eu montei: ${SHARE_URL}`;
+
+    els.btnShareWin.disabled = true;
+    els.btnShareWin.textContent = "Preparando imagem...";
+
+    try {
+      const file = await sceneImageToJpegFile(currentScene);
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "Turma da Beba — Quebra-Cabeça",
+          text: shareText,
+        });
+      } else if (navigator.share) {
+        await navigator.share({
+          title: "Turma da Beba — Quebra-Cabeça",
+          text: shareText,
+          url: SHARE_URL,
+        });
+      } else {
+        // Fallback desktop: copia a mensagem + link e baixa a imagem
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(shareText);
+        }
+        const dlUrl = URL.createObjectURL(file);
+        const a = document.createElement("a");
+        a.href = dlUrl;
+        a.download = file.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
+        els.btnShareWin.textContent = "Link copiado e imagem salva! 📋";
+        setTimeout(() => {
+          els.btnShareWin.textContent = originalLabel;
+          els.btnShareWin.disabled = false;
+        }, 2400);
+        return;
+      }
+    } catch (err) {
+      // Ignora cancelamento do usuário no menu nativo de compartilhamento
+      if (err && err.name !== "AbortError") {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(shareText);
+            els.btnShareWin.textContent = "Link copiado! 📋";
+            setTimeout(() => {
+              els.btnShareWin.textContent = originalLabel;
+              els.btnShareWin.disabled = false;
+            }, 2000);
+            return;
+          }
+        } catch (_) {}
+      }
+    }
+
+    els.btnShareWin.textContent = originalLabel;
+    els.btnShareWin.disabled = false;
+  }
+
+  els.btnInstallApp.addEventListener("click", () => {
+    window.BebaSound.playClick();
+    triggerInstallApp();
+  });
+
+  els.btnContinueWeb.addEventListener("click", () => {
+    window.BebaSound.playClick();
+    dismissWelcome();
+  });
+
+  els.btnInstallHeader.addEventListener("click", () => {
+    window.BebaSound.playClick();
+    els.welcomeInstallHelp.classList.add("is-hidden");
+    els.welcomeModal.classList.remove("is-hidden");
+  });
+
+  els.btnShareWin.addEventListener("click", () => {
+    window.BebaSound.playClick();
+    shareCompletedPuzzle();
+  });
+
   els.btnNextLevel.addEventListener("click", () => {
     window.BebaSound.playClick();
     const nextLv = levels.find((l) => l.id === currentLevel.id + 1);
@@ -487,4 +675,5 @@
   // Inicialização
   updateSoundButton();
   renderHome();
+  initPWA();
 })();

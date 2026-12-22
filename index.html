@@ -9,6 +9,7 @@
   <meta name="description" content="Jogo de quebra-cabeça da Turma da Beba para celular e tablet! Monte cenas das Histórias 1 e 2 em 6 níveis de complexidade." />
   <title>Turma da Beba — Quebra-Cabeça</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -32,6 +33,9 @@
           <span aria-hidden="true">⭐</span>
           <span id="globalStarsText">0 / 72</span>
         </div>
+        <button class="icon-pill is-hidden" id="btnInstallHeader" type="button" aria-label="Instalar App" title="Instalar App no celular">
+          📲
+        </button>
         <button class="icon-pill" id="btnMusicGlobal" type="button" aria-label="Alternar música de fundo" title="Música do episódio">
           🎵
         </button>
@@ -195,10 +199,34 @@
       </div>
 
       <div class="win-actions">
+        <button class="btn-share" id="btnShareWin" type="button">📤 Compartilhar Quebra-Cabeça</button>
         <button class="btn-primary" id="btnNextLevel" type="button">Próximo Nível →</button>
         <button class="btn-secondary" id="btnNextScene" type="button">Próxima Cena 🧩</button>
         <button class="btn-ghost" id="btnReplay" type="button">Jogar de Novo</button>
         <button class="btn-ghost" id="btnWinHome" type="button">Todas as Cenas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TELA DE ENTRADA: INSTALAR APP OU CONTINUAR NO SITE ==================== -->
+  <div class="modal-backdrop is-hidden" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="modal-card modal-welcome">
+      <div class="welcome-icon-wrap">
+        <img src="assets/icon-192.png" alt="Ícone Turma da Beba Quebra-Cabeça" width="84" height="84" />
+      </div>
+      <h2 id="welcomeTitle">Turma da Beba</h2>
+      <p class="welcome-sub">Quebra-Cabeça Oficial</p>
+      <p class="welcome-desc">
+        Instale grátis no seu celular ou tablet para jogar em <strong>tela cheia</strong> e até <strong>sem internet</strong> — ou jogue direto aqui no site!
+      </p>
+
+      <div class="welcome-install-help is-hidden" id="welcomeInstallHelp">
+        <p id="welcomeInstallHelpText"></p>
+      </div>
+
+      <div class="welcome-actions">
+        <button class="btn-primary" id="btnInstallApp" type="button">📲 Instalar App</button>
+        <button class="btn-secondary" id="btnContinueWeb" type="button">🌐 Continuar no Site</button>
       </div>
     </div>
   </div>
