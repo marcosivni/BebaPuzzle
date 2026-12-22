@@ -23,6 +23,7 @@
   const els = {
     btnHomeLogo: document.getElementById("btnHomeLogo"),
     globalStarsText: document.getElementById("globalStarsText"),
+    btnMusicGlobal: document.getElementById("btnMusicGlobal"),
     btnSoundGlobal: document.getElementById("btnSoundGlobal"),
 
     viewHome: document.getElementById("viewHome"),
@@ -129,6 +130,11 @@
     const on = window.BebaSound.isEnabled();
     els.btnSoundGlobal.textContent = on ? "🔊" : "🔇";
     els.btnSoundGlobal.classList.toggle("is-muted", !on);
+
+    const musicOn = window.BebaSound.isMusicEnabled();
+    els.btnMusicGlobal.classList.toggle("is-muted", !musicOn);
+    els.btnMusicGlobal.setAttribute("aria-pressed", String(musicOn));
+    els.btnMusicGlobal.title = musicOn ? "Música ligada (clique para pausar)" : "Música desligada (clique para ligar)";
   }
 
   function renderHome() {
@@ -288,6 +294,12 @@
     currentScene = scene;
     currentLevel = level;
 
+    // Inicia/mantém o BGM perpétuo do episódio enquanto a pessoa monta o quebra-cabeça
+    const story = stories.find((s) => s.id === scene.story);
+    if (story && story.bgm) {
+      window.BebaSound.startBgm(story.bgm);
+    }
+
     // Alterna para tela de jogo
     els.viewHome.classList.add("is-hidden");
     els.viewGame.classList.remove("is-hidden");
@@ -381,6 +393,7 @@
 
   function goHome() {
     stopTimer();
+    window.BebaSound.stopBgm();
     els.winModal.classList.add("is-hidden");
     els.levelModal.classList.add("is-hidden");
     els.viewGame.classList.add("is-hidden");
@@ -398,6 +411,11 @@
   els.btnBackToHome.addEventListener("click", () => {
     window.BebaSound.playClick();
     goHome();
+  });
+
+  els.btnMusicGlobal.addEventListener("click", () => {
+    window.BebaSound.toggleMusic();
+    updateSoundButton();
   });
 
   els.btnSoundGlobal.addEventListener("click", () => {

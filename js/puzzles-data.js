@@ -83,6 +83,7 @@ window.BEBA_DATA = {
       emoji: "🥛",
       accent: "#3E9EC2",
       accentSoft: "#EAF6FC",
+      bgm: "assets/audio/bgm_ep01.mp3",
       scenes: [
         {
           id: "ep01_01_playground",
@@ -155,6 +156,7 @@ window.BEBA_DATA = {
       emoji: "🛼",
       accent: "#8B7CF6",
       accentSoft: "#F3F1FF",
+      bgm: "assets/audio/bgm_ep02.mp3",
       scenes: [
         {
           id: "ep02_01_ziguezague",

@@ -179,7 +179,8 @@ button {
 }
 
 .icon-pill.is-muted {
-  opacity: 0.65;
+  opacity: 0.48;
+  filter: grayscale(0.7);
 }
 
 /* ==================== HOME VIEW ==================== */
