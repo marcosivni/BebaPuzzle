@@ -51,8 +51,6 @@
     dragLayer: document.getElementById("dragLayer"),
 
     btnToggleGhost: document.getElementById("btnToggleGhost"),
-    btnToggleEdges: document.getElementById("btnToggleEdges"),
-    btnHint: document.getElementById("btnHint"),
     btnShuffle: document.getElementById("btnShuffle"),
 
     levelModal: document.getElementById("levelModal"),
@@ -331,12 +329,6 @@
                 : `Muito bem! Faltam ${total - placed} peças.`;
           }
         },
-        onEdgesChange: (active) => {
-          els.btnToggleEdges.classList.toggle("is-active", active);
-          if (!active) {
-            els.trayTip.textContent = "Todas as bordas prontas! Agora vamos completar o meio ✨";
-          }
-        },
         onWin: (stats) => {
           stopTimer();
           recordCompletion(currentScene.id, currentLevel.id, elapsedSec);
@@ -351,7 +343,6 @@
 
       const defaultGhost = level.defaultGhost;
       els.btnToggleGhost.classList.toggle("is-active", defaultGhost);
-      els.btnToggleEdges.classList.remove("is-active");
       els.trayTip.textContent = "Arraste a peça para o tabuleiro — ou toque na peça e depois no lugar dela!";
 
       // Aguarda 1 frame para garantir dimensões finais do boardWrap
@@ -447,28 +438,11 @@
     els.btnToggleGhost.classList.toggle("is-active", next);
   });
 
-  els.btnToggleEdges.addEventListener("click", () => {
-    if (!game) return;
-    window.BebaSound.playClick();
-    const active = game.setEdgesOnly(!game.edgesOnly);
-    els.btnToggleEdges.classList.toggle("is-active", active);
-    els.trayTip.textContent = active
-      ? "Mostrando só as peças de borda!"
-      : "Mostrando todas as peças restantes.";
-  });
-
-  els.btnHint.addEventListener("click", () => {
-    if (!game) return;
-    const ok = game.triggerHint();
-    if (ok) {
-      els.trayTip.textContent = "Dica! Veja a peça destacada e o brilho no tabuleiro ✨";
-    }
-  });
-
   els.btnShuffle.addEventListener("click", () => {
     if (!game) return;
     window.BebaSound.playClick();
     game.shuffleTray(true);
+    els.trayTip.textContent = "Peças misturadas! 🔀";
   });
 
   els.btnCloseLevelModal.addEventListener("click", () => {

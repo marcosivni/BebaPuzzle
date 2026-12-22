@@ -144,17 +144,48 @@ window.JigsawGame = class JigsawGame {
   }
 
   shuffleTray(render = true) {
-    const unplaced = this.pieces.filter((p) => !p.placed);
-    for (let i = unplaced.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = unplaced[i].trayOrder;
-      unplaced[i].trayOrder = unplaced[j].trayOrder;
-      unplaced[j].trayOrder = tmp;
+    const unplaced = this.pieces
+      .filter((p) => !p.placed)
+      .sort((a, b) => a.trayOrder - b.trayOrder);
+
+    if (unplaced.length <= 1) {
+      if (render) this._renderTray();
+      return;
     }
+
+    const prevIds = unplaced.map((p) => p.id).join(",");
+    const sortedIds = [...unplaced]
+      .sort((a, b) => a.id - b.id)
+      .map((p) => p.id)
+      .join(",");
+
+    // Fisher-Yates real no array de peças — garantindo que não repita a ordem anterior nem a ordem sequencial
+    for (let tries = 0; tries < 8; tries++) {
+      for (let i = unplaced.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = unplaced[i];
+        unplaced[i] = unplaced[j];
+        unplaced[j] = tmp;
+      }
+      const nextIds = unplaced.map((p) => p.id).join(",");
+      if (nextIds !== prevIds && nextIds !== sortedIds) break;
+    }
+
+    // Fallback determinístico caso ainda coincida (ex.: 2 peças restantes)
+    if (unplaced.map((p) => p.id).join(",") === prevIds) {
+      const first = unplaced.shift();
+      unplaced.push(first);
+    }
+
     unplaced.forEach((p, idx) => {
       p.trayOrder = idx;
     });
-    if (render) this._renderTray();
+
+    if (render) {
+      this._renderTray();
+      this.trayEl.scrollLeft = 0;
+      this.trayEl.scrollTop = 0;
+    }
   }
 
   setShowGhost(flag) {
