@@ -17,7 +17,6 @@
   let timerInterval = null;
   let elapsedSec = 0;
   let progress = loadProgress();
-  let deferredInstallPrompt = null;
 
   // Cache de imagens carregadas
   const imageCache = new Map();
@@ -79,9 +78,7 @@
     btnWinHome: document.getElementById("btnWinHome"),
 
     welcomeModal: document.getElementById("welcomeModal"),
-    welcomeInstallHelp: document.getElementById("welcomeInstallHelp"),
-    welcomeInstallHelpText: document.getElementById("welcomeInstallHelpText"),
-    btnInstallApp: document.getElementById("btnInstallApp"),
+    btnDownloadApk: document.getElementById("btnDownloadApk"),
     btnContinueWeb: document.getElementById("btnContinueWeb"),
   };
 
@@ -465,73 +462,37 @@
     if (e.target === els.levelModal) closeLevelModal();
   });
 
-  // ==================== PWA: SERVICE WORKER & INSTALAÇÃO ====================
-  function isRunningStandalone() {
+  // ==================== DETECÇÃO DE APP ANDROID (APK) & TELA DE ENTRADA ====================
+  function isRunningInsideApp() {
     return (
+      Boolean(window.AndroidBridge && typeof window.AndroidBridge.isAndroidApp === "function") ||
       window.matchMedia("(display-mode: standalone)").matches ||
       window.navigator.standalone === true
     );
   }
 
-  function isIOS() {
-    return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-  }
-
-  function initPWA() {
-    if ("serviceWorker" in navigator) {
+  function initEntryScreen() {
+    // Registra cache offline silenciosamente apenas quando no site HTTPS
+    if ("serviceWorker" in navigator && !window.AndroidBridge && location.protocol.startsWith("http")) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      if (!isRunningStandalone()) {
-        els.btnInstallHeader.classList.remove("is-hidden");
-      }
-    });
-
-    window.addEventListener("appinstalled", () => {
-      deferredInstallPrompt = null;
-      els.btnInstallHeader.classList.add("is-hidden");
+    // Dentro do APK Android nunca mostra a tela de baixar o app
+    if (isRunningInsideApp()) {
       els.welcomeModal.classList.add("is-hidden");
-    });
-
-    // Mostra a tela de entrada ("Instalar App" ou "Continuar no Site") quando aberto no navegador
-    if (!isRunningStandalone()) {
-      let seen = false;
-      try {
-        seen = sessionStorage.getItem(WELCOME_SEEN_KEY) === "1";
-      } catch (_) {}
-      if (!seen) {
-        els.welcomeModal.classList.remove("is-hidden");
-      } else {
-        els.btnInstallHeader.classList.remove("is-hidden");
-      }
-    }
-  }
-
-  async function triggerInstallApp() {
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      try {
-        const choice = await deferredInstallPrompt.userChoice;
-        if (choice && choice.outcome === "accepted") {
-          els.welcomeModal.classList.add("is-hidden");
-          els.btnInstallHeader.classList.add("is-hidden");
-        }
-      } catch (_) {}
-      deferredInstallPrompt = null;
+      els.btnInstallHeader.classList.add("is-hidden");
       return;
     }
 
-    // Fallback amigável (iOS Safari ou navegador antes do evento nativo)
-    els.welcomeInstallHelp.classList.remove("is-hidden");
-    if (isIOS()) {
-      els.welcomeInstallHelpText.textContent =
-        "No iPhone/iPad: toque no botão Compartilhar (⬆️) na barra do Safari e depois em \"Adicionar à Tela de Início\".";
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem(WELCOME_SEEN_KEY) === "1";
+    } catch (_) {}
+
+    if (!seen) {
+      els.welcomeModal.classList.remove("is-hidden");
     } else {
-      els.welcomeInstallHelpText.textContent =
-        "No navegador do celular: toque no menu (⋮) no canto superior direito e escolha \"Instalar aplicativo\" ou \"Adicionar à tela inicial\".";
+      els.btnInstallHeader.classList.remove("is-hidden");
     }
   }
 
@@ -540,13 +501,13 @@
       sessionStorage.setItem(WELCOME_SEEN_KEY, "1");
     } catch (_) {}
     els.welcomeModal.classList.add("is-hidden");
-    if (!isRunningStandalone()) {
+    if (!isRunningInsideApp()) {
       els.btnInstallHeader.classList.remove("is-hidden");
     }
   }
 
   // ==================== COMPARTILHAR CONQUISTA (IMAGEM + TEXTO + LINK) ====================
-  async function sceneImageToJpegFile(scene) {
+  async function sceneImageToJpegBlob(scene) {
     const img = await loadImage(scene.image);
     const canvas = document.createElement("canvas");
     const size = Math.min(1024, img.naturalWidth || 1024);
@@ -554,8 +515,12 @@
     canvas.height = size;
     const ctx = canvas.getContext("2d");
     ctx.drawImage(img, 0, 0, size, size);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
-    return new File([blob], `turma-da-beba-${scene.id}.jpg`, { type: "image/jpeg" });
+    return {
+      file: new File([blob], `turma-da-beba-${scene.id}.jpg`, { type: "image/jpeg" }),
+      base64: dataUrl.split(",")[1],
+    };
   }
 
   async function shareCompletedPuzzle() {
@@ -567,8 +532,12 @@
     els.btnShareWin.textContent = "Preparando imagem...";
 
     try {
-      const file = await sceneImageToJpegFile(currentScene);
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      const { file, base64 } = await sceneImageToJpegBlob(currentScene);
+
+      // Dentro do APK Android: usa o Intent nativo com imagem + texto!
+      if (window.AndroidBridge && typeof window.AndroidBridge.shareImage === "function") {
+        window.AndroidBridge.shareImage(base64, shareText);
+      } else if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           files: [file],
           title: "Turma da Beba — Quebra-Cabeça",
@@ -601,7 +570,6 @@
         return;
       }
     } catch (err) {
-      // Ignora cancelamento do usuário no menu nativo de compartilhamento
       if (err && err.name !== "AbortError") {
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -621,20 +589,14 @@
     els.btnShareWin.disabled = false;
   }
 
-  els.btnInstallApp.addEventListener("click", () => {
+  els.btnDownloadApk.addEventListener("click", () => {
     window.BebaSound.playClick();
-    triggerInstallApp();
+    dismissWelcome();
   });
 
   els.btnContinueWeb.addEventListener("click", () => {
     window.BebaSound.playClick();
     dismissWelcome();
-  });
-
-  els.btnInstallHeader.addEventListener("click", () => {
-    window.BebaSound.playClick();
-    els.welcomeInstallHelp.classList.add("is-hidden");
-    els.welcomeModal.classList.remove("is-hidden");
   });
 
   els.btnShareWin.addEventListener("click", () => {
@@ -675,5 +637,5 @@
   // Inicialização
   updateSoundButton();
   renderHome();
-  initPWA();
+  initEntryScreen();
 })();

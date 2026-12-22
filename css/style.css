@@ -180,6 +180,7 @@ button {
   font-size: 17px;
   display: grid;
   place-items: center;
+  text-decoration: none;
   transition: transform 0.12s, background 0.15s;
 }
 
@@ -1304,6 +1305,14 @@ button {
 
 .welcome-install-help p {
   margin: 0;
+}
+
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-family: var(--font-ui);
 }
 
 .welcome-actions {

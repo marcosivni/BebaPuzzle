@@ -1,7 +1,7 @@
 /**
  * Service Worker leve — Turma da Beba Quebra-Cabeça (PWA instalável + offline)
  */
-const CACHE_NAME = "beba-puzzle-v3";
+const CACHE_NAME = "beba-puzzle-v4";
 const APP_SHELL = [
   "./",
   "./index.html",

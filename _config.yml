@@ -1,0 +1,5 @@
+exclude:
+  - android
+  - scripts
+  - raw_renders
+  - README.md

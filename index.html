@@ -33,9 +33,9 @@
           <span aria-hidden="true">⭐</span>
           <span id="globalStarsText">0 / 72</span>
         </div>
-        <button class="icon-pill is-hidden" id="btnInstallHeader" type="button" aria-label="Instalar App" title="Instalar App no celular">
+        <a class="icon-pill is-hidden" id="btnInstallHeader" href="https://github.com/marcosivni/BebaPuzzle/releases/latest/download/TurmaDaBeba-QuebraCabeca.apk" download aria-label="Baixar App Android" title="Baixar App Android (.apk)">
           📲
-        </button>
+        </a>
         <button class="icon-pill" id="btnMusicGlobal" type="button" aria-label="Alternar música de fundo" title="Música do episódio">
           🎵
         </button>
@@ -208,7 +208,7 @@
     </div>
   </div>
 
-  <!-- ==================== TELA DE ENTRADA: INSTALAR APP OU CONTINUAR NO SITE ==================== -->
+  <!-- ==================== TELA DE ENTRADA: BAIXAR APP ANDROID OU CONTINUAR NO SITE ==================== -->
   <div class="modal-backdrop is-hidden" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
     <div class="modal-card modal-welcome">
       <div class="welcome-icon-wrap">
@@ -217,15 +217,13 @@
       <h2 id="welcomeTitle">Turma da Beba</h2>
       <p class="welcome-sub">Quebra-Cabeça Oficial</p>
       <p class="welcome-desc">
-        Instale grátis no seu celular ou tablet para jogar em <strong>tela cheia</strong> e até <strong>sem internet</strong> — ou jogue direto aqui no site!
+        Baixe o <strong>App Android</strong> grátis para jogar em tela cheia e sem internet — ou continue jogando direto aqui no site!
       </p>
 
-      <div class="welcome-install-help is-hidden" id="welcomeInstallHelp">
-        <p id="welcomeInstallHelpText"></p>
-      </div>
-
       <div class="welcome-actions">
-        <button class="btn-primary" id="btnInstallApp" type="button">📲 Instalar App</button>
+        <a class="btn-primary btn-link" id="btnDownloadApk" href="https://github.com/marcosivni/BebaPuzzle/releases/latest/download/TurmaDaBeba-QuebraCabeca.apk" download>
+          📲 Baixar App Android (.apk)
+        </a>
         <button class="btn-secondary" id="btnContinueWeb" type="button">🌐 Continuar no Site</button>
       </div>
     </div>
