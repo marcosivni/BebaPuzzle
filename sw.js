@@ -1,7 +1,7 @@
 /**
  * Service Worker leve — Turma da Beba Quebra-Cabeça (PWA instalável + offline)
  */
-const CACHE_NAME = "beba-puzzle-v4";
+const CACHE_NAME = "beba-puzzle-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -14,6 +14,9 @@ const APP_SHELL = [
   "./assets/icon.svg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
+  "./assets/fonts/LilitaOne-Regular.ttf",
+  "./assets/fonts/Fredoka.ttf",
+  "./assets/fonts/Nunito.ttf",
 ];
 
 self.addEventListener("install", (event) => {
@@ -39,8 +42,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Imagens WebP, PNG e áudios MP3: cache-first para máxima leveza e modo offline
-  const isMedia = /\.(webp|png|svg|mp3)$/i.test(url.pathname);
+  // Imagens WebP, PNG, fontes TTF e áudios MP3: cache-first para máxima leveza e modo offline
+  const isMedia = /\.(webp|png|svg|mp3|ttf)$/i.test(url.pathname);
   if (isMedia) {
     event.respondWith(
       caches.match(req).then((cached) => {

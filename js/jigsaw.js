@@ -46,7 +46,13 @@ window.JigsawGame = class JigsawGame {
 
   _bindGlobalEvents() {
     this._onPointerMove = (e) => this._handleGlobalPointerMove(e);
-    this._onPointerUp = (e) => this._handleGlobalPointerUp(e);
+    this._onPointerUp = (e) => this._handleGlobalPointerUp(e, false);
+    this._onPointerCancel = (e) => this._handleGlobalPointerUp(e, true);
+    this._onTouchMove = (e) => {
+      if (this.dragState && this.dragState.dragging) {
+        e.preventDefault();
+      }
+    };
     this._onBoardPointerDown = (e) => this._handleBoardTap(e);
     this._onResize = () => {
       if (this.image && !this._destroyed) {
@@ -56,7 +62,8 @@ window.JigsawGame = class JigsawGame {
 
     window.addEventListener("pointermove", this._onPointerMove, { passive: false });
     window.addEventListener("pointerup", this._onPointerUp);
-    window.addEventListener("pointercancel", this._onPointerUp);
+    window.addEventListener("pointercancel", this._onPointerCancel);
+    window.addEventListener("touchmove", this._onTouchMove, { passive: false });
     this.boardCanvas.addEventListener("pointerdown", this._onBoardPointerDown);
     window.addEventListener("resize", this._onResize);
 
@@ -74,7 +81,8 @@ window.JigsawGame = class JigsawGame {
     this._destroyed = true;
     window.removeEventListener("pointermove", this._onPointerMove);
     window.removeEventListener("pointerup", this._onPointerUp);
-    window.removeEventListener("pointercancel", this._onPointerUp);
+    window.removeEventListener("pointercancel", this._onPointerCancel);
+    window.removeEventListener("touchmove", this._onTouchMove);
     this.boardCanvas.removeEventListener("pointerdown", this._onBoardPointerDown);
     window.removeEventListener("resize", this._onResize);
     if (this._ro) this._ro.disconnect();
@@ -489,12 +497,12 @@ window.JigsawGame = class JigsawGame {
       // No mouse, arraste imediato
       e.preventDefault();
     } else {
-      // No touch, se segurar 115ms parado, já pega a peça mesmo sem puxar para o tabuleiro
+      // No touch, se segurar 85ms parado, já pega a peça mesmo sem puxar para o tabuleiro
       this.dragState.holdTimer = setTimeout(() => {
         if (this.dragState && !this.dragState.dragging && !this.dragState.cancelledForScroll) {
           this._startActualDrag(this.dragState.lastX, this.dragState.lastY);
         }
-      }, 115);
+      }, 85);
     }
   }
 
@@ -509,6 +517,10 @@ window.JigsawGame = class JigsawGame {
 
     this.selectedPieceId = ds.piece.id;
     ds.cardEl.classList.add("is-dragging-source");
+    document.body.classList.add("is-dragging-piece");
+    try {
+      ds.cardEl.setPointerCapture(ds.pointerId);
+    } catch (_) {}
 
     // Cria o fantasma no tamanho exato do tabuleiro
     const ghost = document.createElement("canvas");
@@ -555,14 +567,14 @@ window.JigsawGame = class JigsawGame {
     if (!ds.dragging) {
       if (!ds.isTouch && dist > 4) {
         this._startActualDrag(e.clientX, e.clientY);
-      } else if (ds.isTouch && dist > 7) {
+      } else if (ds.isTouch && dist > 5) {
         // Decide inteligentemente entre rolar a bandeja vs arrastar a peça
         if (!ds.canScrollX && !ds.canScrollY) {
           // Bandeja não precisa rolar (ex.: Nível 1 com 4 peças) -> arrasta imediatamente!
           this._startActualDrag(e.clientX, e.clientY);
         } else if (ds.canScrollX) {
           // Bandeja horizontal (celular portrait): puxar para cima = pegar peça; lateral = rolar
-          if (dy < -7 || Math.abs(dy) > Math.abs(dx) * 0.75) {
+          if (dy < -5 || Math.abs(dy) > Math.abs(dx) * 0.7) {
             this._startActualDrag(e.clientX, e.clientY);
           } else {
             ds.cancelledForScroll = true;
@@ -571,7 +583,7 @@ window.JigsawGame = class JigsawGame {
           }
         } else {
           // Bandeja vertical (tablet/desktop): puxar para a esquerda = pegar peça; vertical = rolar
-          if (dx < -7 || Math.abs(dx) > Math.abs(dy) * 0.75) {
+          if (dx < -5 || Math.abs(dx) > Math.abs(dy) * 0.7) {
             this._startActualDrag(e.clientX, e.clientY);
           } else {
             ds.cancelledForScroll = true;
@@ -588,7 +600,7 @@ window.JigsawGame = class JigsawGame {
     }
   }
 
-  _handleGlobalPointerUp(e) {
+  _handleGlobalPointerUp(e, isCancel = false) {
     const ds = this.dragState;
     if (!ds || e.pointerId !== ds.pointerId) return;
     if (ds.holdTimer) clearTimeout(ds.holdTimer);
@@ -597,14 +609,21 @@ window.JigsawGame = class JigsawGame {
     const wasCancelled = ds.cancelledForScroll;
     const piece = ds.piece;
     const isTouch = ds.isTouch;
+    const dropX = isCancel ? ds.lastX : e.clientX;
+    const dropY = isCancel ? ds.lastY : e.clientY;
 
     ds.cardEl.classList.remove("is-dragging-source");
+    document.body.classList.remove("is-dragging-piece");
+    try {
+      ds.cardEl.releasePointerCapture(ds.pointerId);
+    } catch (_) {}
     this._clearDragGhost();
     this.dragState = null;
 
     if (wasCancelled) return;
 
     if (!wasDragging) {
+      if (isCancel) return;
       // Toque curto = seleciona / alterna seleção para modo Tap-to-Place!
       if (this.selectedPieceId === piece.id) {
         this.selectedPieceId = null;
@@ -617,7 +636,7 @@ window.JigsawGame = class JigsawGame {
     }
 
     // Verifica se soltou perto da casa correta no tabuleiro
-    const center = this._getDragVisualCenter(e.clientX, e.clientY, isTouch);
+    const center = this._getDragVisualCenter(dropX, dropY, isTouch);
     this._tryPlacePieceAtViewportPoint(piece, center.x, center.y, true);
   }
 

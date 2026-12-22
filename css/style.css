@@ -3,6 +3,30 @@
    Paleta oficial dos assets da Turma da Beba (TSP Produções)
    ========================================================================== */
 
+@font-face {
+  font-family: "Lilita One";
+  src: url("../assets/fonts/LilitaOne-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("../assets/fonts/Fredoka.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito";
+  src: url("../assets/fonts/Nunito.ttf") format("truetype");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #FFF9F2;
   --surface: #FFFFFF;
@@ -755,10 +779,17 @@ button {
   padding: 6px 4px;
   min-height: 92px;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
   scrollbar-width: thin;
   background: #FAF5ED;
   border-radius: 12px;
   border: 1.5px solid var(--border);
+}
+
+body.is-dragging-piece,
+body.is-dragging-piece .tray-scroll {
+  touch-action: none !important;
+  overflow: hidden !important;
 }
 
 .tray-piece {
@@ -850,6 +881,7 @@ button {
     align-content: start;
     overflow-x: hidden;
     overflow-y: auto;
+    touch-action: pan-y;
     padding: 8px;
   }
 
