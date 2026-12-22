@@ -1,0 +1,16 @@
+# Segredos e variáveis locais (nunca versionar!)
+.env
+.env.*
+
+# Python / caches
+__pycache__/
+*.pyc
+.venv/
+.uv-cache/
+
+# Raw high-res intermediates (web usa assets/puzzles/*.webp otimizados)
+raw_renders/
+
+# Sistema
+.DS_Store
+Thumbs.db

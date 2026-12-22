@@ -1,0 +1,19 @@
+{
+  "name": "Turma da Beba — Quebra-Cabeça",
+  "short_name": "Beba Puzzle",
+  "description": "Jogo de quebra-cabeça da Turma da Beba com cenas das Histórias 1 e 2 em 6 níveis de complexidade.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF9F2",
+  "theme_color": "#205B91",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

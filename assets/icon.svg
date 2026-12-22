@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3591B8"/>
+      <stop offset="60%" stop-color="#5BB8B4"/>
+      <stop offset="100%" stop-color="#FFE066"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <!-- Peça de quebra-cabeça estilizada nas cores da Beba -->
+  <g transform="translate(22 22)">
+    <path d="M12 16 H34 C34 4 50 4 50 16 H72 V38 C84 38 84 54 72 54 V74 H50 C50 64 34 64 34 74 H12 V54 C22 54 22 38 12 38 Z"
+          fill="#FFF9F2" stroke="#231F20" stroke-width="5" stroke-linejoin="round"/>
+    <!-- Faixas oficiais da Beba -->
+    <path d="M15 58 L69 40 V50 L15 68 Z" fill="#A7D8F0"/>
+    <path d="M15 67 L69 49 V58 L30 71 H15 Z" fill="#F4B6C2"/>
+    <!-- Olhinhos fofos -->
+    <circle cx="33" cy="36" r="5" fill="#231F20"/>
+    <circle cx="51" cy="36" r="5" fill="#231F20"/>
+    <circle cx="31.5" cy="34.2" r="1.8" fill="#FFFFFF"/>
+    <circle cx="49.5" cy="34.2" r="1.8" fill="#FFFFFF"/>
+    <ellipse cx="26" cy="43" rx="4.2" ry="2.5" fill="#FF9BB3"/>
+    <ellipse cx="58" cy="43" rx="4.2" ry="2.5" fill="#FF9BB3"/>
+    <path d="M37 44 Q42 49 47 44" fill="none" stroke="#231F20" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+</svg>

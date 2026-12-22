@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#205B91" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="Jogo de quebra-cabeça da Turma da Beba para celular e tablet! Monte cenas das Histórias 1 e 2 em 6 níveis de complexidade." />
+  <title>Turma da Beba — Quebra-Cabeça</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ==================== TOPBAR ==================== -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <button class="brand-btn" id="btnHomeLogo" type="button" aria-label="Voltar ao início">
+        <span class="brand-icon" aria-hidden="true">🧩</span>
+        <span class="brand-title-wrap">
+          <span class="brand-title">Turma da Beba</span>
+          <span class="brand-sub">Quebra-Cabeça</span>
+        </span>
+      </button>
+
+      <div class="topbar-actions">
+        <div class="stars-pill" id="globalStarsPill" title="Total de desafios concluídos">
+          <span aria-hidden="true">⭐</span>
+          <span id="globalStarsText">0 / 72</span>
+        </div>
+        <button class="icon-pill" id="btnSoundGlobal" type="button" aria-label="Alternar som" title="Som">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: GALERIA DE HISTÓRIAS ==================== -->
+  <main class="view view-home" id="viewHome">
+    <section class="hero-card">
+      <div class="hero-clouds" aria-hidden="true"></div>
+      <div class="hero-content">
+        <span class="hero-badge">TSP Produções · 12 Cenas · 6 Níveis</span>
+        <h1>Monte as Aventuras da Turma da Beba!</h1>
+        <p class="hero-lead">
+          Escolha uma cena da <strong>História 1</strong> ou da <strong>História 2</strong> e desafie-se nos 6 níveis — de 4 até 49 peças!
+        </p>
+      </div>
+    </section>
+
+    <!-- Abas História 1 / História 2 -->
+    <nav class="story-tabs" role="tablist" aria-label="Escolher História">
+      <button class="story-tab is-active" data-story="1" role="tab" aria-selected="true" type="button">
+        <span class="tab-emoji" aria-hidden="true">🥛</span>
+        <span class="tab-copy">
+          <strong>História 1</strong>
+          <small>A Viagem da Fazenda</small>
+        </span>
+        <span class="tab-progress" id="storyProgress1">0/36</span>
+      </button>
+      <button class="story-tab" data-story="2" role="tab" aria-selected="false" type="button">
+        <span class="tab-emoji" aria-hidden="true">🛼</span>
+        <span class="tab-copy">
+          <strong>História 2</strong>
+          <small>O Plano do Dr. Lixeira</small>
+        </span>
+        <span class="tab-progress" id="storyProgress2">0/36</span>
+      </button>
+    </nav>
+
+    <section class="story-banner" id="storyBanner"></section>
+
+    <section class="scenes-grid" id="scenesGrid" aria-live="polite"></section>
+
+    <footer class="home-footer">
+      <span>© TSP Produções · Turma da Beba</span>
+      <span>Toque ou arraste as peças · Funciona no celular, tablet e PC</span>
+    </footer>
+  </main>
+
+  <!-- ==================== VIEW 2: TELA DE JOGO ==================== -->
+  <section class="view view-game is-hidden" id="viewGame" aria-label="Tabuleiro do Quebra-Cabeça">
+    <!-- Barra superior do jogo -->
+    <div class="game-bar">
+      <button class="btn-back" id="btnBackToHome" type="button">
+        <span aria-hidden="true">←</span> Cenas
+      </button>
+
+      <div class="game-meta">
+        <div class="game-scene-title" id="gameSceneTitle">Cena</div>
+        <div class="game-stats">
+          <button class="level-chip" id="btnChangeLevel" type="button" title="Trocar nível">
+            <span id="gameLevelLabel">Nível 1 · 4 peças</span> ▾
+          </button>
+          <span class="stat-chip" id="gamePiecesStat">🧩 0/4</span>
+          <span class="stat-chip" id="gameTimerStat">⏱️ 00:00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de progresso visual -->
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="gameProgressFill"></div>
+    </div>
+
+    <!-- Área principal: Tabuleiro + Bandeja (responsivo retrato/paisagem) -->
+    <div class="play-stage">
+      <div class="board-column">
+        <div class="board-frame" id="boardFrame">
+          <div class="board-wrap" id="boardWrap">
+            <canvas id="boardCanvas"></canvas>
+            <canvas id="fxCanvas"></canvas>
+          </div>
+          <div class="board-loading is-hidden" id="boardLoading">
+            <div class="spinner"></div>
+            <span>Preparando peças...</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="tray-column">
+        <!-- Ferramentas rápidas -->
+        <div class="tools-bar">
+          <button class="tool-btn is-active" id="btnToggleGhost" type="button" title="Mostrar ou esconder imagem guia">
+            <span aria-hidden="true">👁️</span>
+            <span>Guia</span>
+          </button>
+          <button class="tool-btn" id="btnToggleEdges" type="button" title="Filtrar somente peças de borda">
+            <span aria-hidden="true">🖼️</span>
+            <span>Bordas</span>
+          </button>
+          <button class="tool-btn" id="btnHint" type="button" title="Mostrar onde uma peça encaixa">
+            <span aria-hidden="true">💡</span>
+            <span>Dica</span>
+          </button>
+          <button class="tool-btn" id="btnShuffle" type="button" title="Embaralhar peças restantes">
+            <span aria-hidden="true">🔀</span>
+            <span>Misturar</span>
+          </button>
+        </div>
+
+        <p class="tray-tip" id="trayTip">
+          Arraste a peça para o tabuleiro — ou toque na peça e depois no lugar dela!
+        </p>
+
+        <div class="tray-scroll" id="trayEl" aria-label="Peças disponíveis"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Camada flutuante para a peça sendo arrastada -->
+  <div class="drag-layer" id="dragLayer" aria-hidden="true"></div>
+
+  <!-- ==================== MODAL: ESCOLHER NÍVEL ==================== -->
+  <div class="modal-backdrop is-hidden" id="levelModal" role="dialog" aria-modal="true" aria-labelledby="levelModalTitle">
+    <div class="modal-card modal-levels">
+      <button class="modal-close" id="btnCloseLevelModal" type="button" aria-label="Fechar">✕</button>
+      <div class="modal-scene-head">
+        <img class="modal-thumb" id="levelModalThumb" src="" alt="" />
+        <div>
+          <span class="modal-kicker" id="levelModalKicker">História 1 · Cena 1</span>
+          <h2 id="levelModalTitle">Título da Cena</h2>
+          <p id="levelModalCaption"></p>
+        </div>
+      </div>
+
+      <h3 class="levels-heading">Escolha a complexidade (6 níveis):</h3>
+      <div class="levels-grid" id="levelsGrid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: VITÓRIA ==================== -->
+  <div class="modal-backdrop is-hidden" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="modal-card modal-win">
+      <div class="win-stars" aria-hidden="true">⭐⭐⭐</div>
+      <h2 id="winTitle">Quebra-Cabeça Completo!</h2>
+      <p class="win-sub" id="winSubtitle"></p>
+
+      <div class="win-preview-wrap">
+        <img id="winPreviewImg" src="" alt="Cena montada" />
+      </div>
+
+      <p class="win-caption" id="winCaption"></p>
+
+      <div class="win-stats-row">
+        <div class="win-stat">
+          <small>Tempo</small>
+          <strong id="winTime">00:00</strong>
+        </div>
+        <div class="win-stat">
+          <small>Nível</small>
+          <strong id="winLevel">Nível 1</strong>
+        </div>
+        <div class="win-stat">
+          <small>Tentativas</small>
+          <strong id="winMoves">4</strong>
+        </div>
+      </div>
+
+      <div class="win-actions">
+        <button class="btn-primary" id="btnNextLevel" type="button">Próximo Nível →</button>
+        <button class="btn-secondary" id="btnNextScene" type="button">Próxima Cena 🧩</button>
+        <button class="btn-ghost" id="btnReplay" type="button">Jogar de Novo</button>
+        <button class="btn-ghost" id="btnWinHome" type="button">Todas as Cenas</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/puzzles-data.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/jigsaw.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
